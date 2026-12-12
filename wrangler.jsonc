@@ -1,0 +1,1 @@
+{"name":"physiozone","main":"worker.js","compatibility_date":"2026-12-01","assets":{"directory":"./public","binding":"ASSETS","run_worker_first":true},"d1_databases":[{"binding":"DB","database_name":"physiozone-db","database_id":"55e083af-d257-4f6c-b8d0-67c1560a64ae"}]}
