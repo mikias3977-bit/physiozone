@@ -326,6 +326,63 @@ header a[href="#cart"]{
  background:white;
 }
 </style>
+
+<style id="hero-slideshow">
+#home{
+ position:relative;
+ overflow:hidden;
+ touch-action:pan-y;
+}
+#home .heroCopy{
+ position:relative;
+ z-index:2;
+ transition:opacity .35s ease;
+}
+.hero-slide-photo{
+ position:absolute;
+ inset:0;
+ background-color:#e8f4f4;
+ background-repeat:no-repeat;
+ background-position:right center;
+ background-size:auto 85%;
+ opacity:0;
+ transition:opacity .8s ease;
+ pointer-events:none;
+}
+.hero-slide-photo::after{
+ content:'';
+ position:absolute;
+ inset:0;
+ background:linear-gradient(90deg,#e8f4f4 15%,#e8f4f4dd 42%,transparent 100%);
+}
+.hero-dots{
+ position:absolute;
+ bottom:10px;
+ left:0;
+ right:0;
+ display:flex;
+ justify-content:center;
+ gap:8px;
+ z-index:3;
+}
+.hero-dots button{
+ width:9px;
+ height:9px;
+ min-height:0;
+ padding:0;
+ border:0;
+ border-radius:20px;
+ background:#8daeb0;
+ transition:width .3s;
+}
+.hero-dots button.active{
+ width:24px;
+ background:#087f83;
+}
+@media(prefers-reduced-motion:reduce){
+ #home *{transition:none!important}
+}
+</style>
 </head><body><div class="banner"><a href="tel:0998556101">☎ 0998556101</a><span>Addis Ababa, Ethiopia</span></div><header>
 <button id="menuToggle" aria-label="Open menu"
 aria-expanded="false"
@@ -525,5 +582,105 @@ photoObserver.observe(document.getElementById('products'),{
  childList:true,subtree:true
 });
 upgradeProductPhotos();
+</script>
+
+<script>
+(()=>{
+ const hero=document.getElementById('home');
+ const copy=hero.querySelector('.heroCopy');
+ const original=copy.innerHTML;
+
+ const slides=[
+ null,
+ {
+ image:'/images/banner-electrotherapy.jpg',
+ title:'Advanced<br>Electrotherapy<br>Equipment',
+ desc:'Professional rehabilitation solutions'
+ },
+ {
+ image:'/images/banner-massage.jpg',
+ title:'Massage &<br>Pain Relief',
+ desc:'Recover better. Move better.'
+ },
+ {
+ image:'/images/banner-mobility.jpg',
+ title:'Mobility &<br>Rehabilitation',
+ desc:'Move with confidence'
+ }
+ ];
+
+ const layers=slides.map(slide=>{
+ if(!slide)return null;
+ const layer=document.createElement('div');
+ layer.className='hero-slide-photo';
+ layer.style.backgroundImage='url('+slide.image+')';
+ hero.prepend(layer);
+ return layer;
+ });
+
+ const dots=document.createElement('div');
+ dots.className='hero-dots';
+ hero.append(dots);
+
+ let current=0,timer,transition;
+ const buttons=slides.map((_,i)=>{
+ const b=document.createElement('button');
+ b.type='button';
+ b.setAttribute('aria-label','Show slide '+(i+1));
+ b.onclick=()=>{show(i);restart()};
+ dots.append(b);
+ return b;
+ });
+
+ function show(i){
+ current=(i+slides.length)%slides.length;
+ layers.forEach((layer,j)=>{
+ if(layer)layer.style.opacity=j===current?'1':'0';
+ });
+ buttons.forEach((b,j)=>{
+ b.classList.toggle('active',j===current);
+ b.setAttribute('aria-pressed',j===current);
+ });
+
+ clearTimeout(transition);
+ copy.style.opacity='0';
+
+ transition=setTimeout(()=>{
+ const slide=slides[current];
+ copy.innerHTML=slide?
+ '<small>PHYSIOZONE ETHIOPIA</small>'+
+ '<h1>'+slide.title+'</h1>'+
+ '<p>'+slide.desc+'</p>'+
+ '<a class="btn" href="#shop">Shop now →</a>'
+ :original;
+ copy.style.opacity='1';
+ },250);
+ }
+
+ function restart(){
+ clearInterval(timer);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ timer=setInterval(()=>show(current+1),5000);
+ }
+ }
+
+ let startX=0,startY=0;
+ hero.addEventListener('touchstart',e=>{
+ startX=e.changedTouches[0].clientX;
+ startY=e.changedTouches[0].clientY;
+ },{passive:true});
+
+ hero.addEventListener('touchend',e=>{
+ const dx=e.changedTouches[0].clientX-startX;
+ const dy=e.changedTouches[0].clientY-startY;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){
+ show(current+(dx<0?1:-1));
+ restart();
+ }
+ },{passive:true});
+
+ buttons[0].classList.add('active');
+ restart();
+})();
 </script>
 </body></html>
